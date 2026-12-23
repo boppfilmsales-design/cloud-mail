@@ -125,6 +125,21 @@ jobs:
           fetch-depth: 0
           ref: main
 
+      # ★ 与 deploy-cloudflare.yml 相同的 pnpm / Node 版本固定：
+      #   ubuntu-latest 默认没有 pnpm，不显式安装的话构建校验步骤会直接
+      #   `pnpm: command not found`（exit 127）导致整个同步失败。
+      - name: '设置 pnpm'
+        uses: pnpm/action-setup@v4.1.0
+        with:
+          version: 9
+
+      - name: '设置 Node.js'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: "./mail-vue/pnpm-lock.yaml"
+
       - name: '配置 Git'
         run: |
           git config user.name 'github-actions[bot]'
