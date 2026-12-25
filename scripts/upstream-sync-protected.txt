@@ -1,0 +1,24 @@
+# 上游自动同步保护清单 / protected paths for auto-sync-upstream
+#
+# 含义：同步上游新 tag 时，本仓库中匹配下列路径（shell glob，一行一个，# 开头为注释）
+#       的文件一律保持 main 原样，不被上游快照覆盖；上游若新增命中这些模式的文件，
+#       也不会被带入同步分支（例如上游自己的 mail-worker/wrangler.toml）。
+#
+# 本文件与 scripts/ 均不在 deploy-cloudflare.yml 的 paths 过滤器内
+# （过滤器仅 mail-worker/** 和 mail-vue/**），修改清单不会触发生产部署。
+
+# ── CI 工作流：本仓的自动同步与生产部署流程，必须由本仓自己掌控 ──
+.github/workflows/*
+
+# ── 生产 / 本地 wrangler 配置：上游 v3.6+ 新增 Durable Objects、migrations、
+#    PASSWORD、send_email forward 等，必须人工评估后手动改，绝不自动覆盖 ──
+mail-worker/wrangler*.toml
+
+# ── Resend 转发补丁（自有模块，上游无此文件） ──
+mail-worker/src/service/forward-service.js
+
+# ── 本仓脚本：补丁重放、行为测试、部署前自检、保护清单、同步工具、PR 正文生成 ──
+scripts/*
+
+# ── .gitignore：必须保留 mail-worker/wrangler.toml 不入库（含本地真实绑定） ──
+.gitignore
